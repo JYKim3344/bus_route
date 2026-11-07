@@ -1,0 +1,8 @@
+# 개인 인증키 및 로컬 대용량 캐시 보호
+api.txt
+.env
+.env.*
+bus_data_cache.json
+__pycache__/
+*.pyc
+.vercel/

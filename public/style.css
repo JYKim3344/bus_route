@@ -1,0 +1,245 @@
+/* 초간결 모바일 통학 버스 UI 스타일 (텍스트 겹침 방지 2줄 스택 그리드) */
+:root {
+  --bg: #0b1120;
+  --card: #162032;
+  --card-top: #172554;
+  --border: #283548;
+  --border-top: #38bdf8;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --green: #34d399;
+  --amber: #fbbf24;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.42;
+  padding-bottom: 36px;
+}
+
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 14px 12px;
+}
+
+/* 헤더 */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.header h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.subtitle {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.refresh-btn {
+  background: var(--accent);
+  color: #082f49;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.refresh-btn:disabled {
+  opacity: 0.55;
+}
+
+.error-box {
+  background: rgba(251, 113, 133, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  color: #fecdd3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  margin-bottom: 10px;
+  display: none;
+}
+
+/* 카드 리스트 */
+.route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 13px;
+}
+
+.card.top1 {
+  background: linear-gradient(165deg, var(--card-top) 0%, var(--card) 75%);
+  border: 1.5px solid var(--border-top);
+}
+
+/* 카드 상단 요약 줄 */
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.route-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rank {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #283548;
+  color: #cbd5e1;
+}
+
+.top1 .rank {
+  background: var(--accent);
+  color: #082f49;
+}
+
+.bus-num {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.bus-exp {
+  color: #fda4af;
+}
+
+.bus-vil {
+  color: #6ee7b7;
+}
+
+.arrow {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.eta {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.eta-time {
+  font-size: 1.06rem;
+  font-weight: 900;
+  color: var(--accent);
+}
+
+.eta-min {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+/* 3단계 핵심 정보 (좌측 라벨 고정 + 우측 상하 2단 분리로 겹침 원천 차단) */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.row + .row {
+  padding-top: 8px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.12);
+}
+
+.tag {
+  font-size: 0.71rem;
+  font-weight: 800;
+  padding: 2px 0;
+  text-align: center;
+  border-radius: 5px;
+  background: #283548;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+
+.row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.place-line {
+  font-size: 0.85rem;
+  color: #f1f5f9;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.status-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sep {
+  color: #475569;
+  font-weight: 400;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.live {
+  color: var(--green);
+}
+
+.warn {
+  color: var(--amber);
+}
+
+.dim {
+  color: var(--muted);
+  font-weight: 600;
+}

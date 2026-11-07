@@ -1,0 +1,17 @@
+{
+  "name": "신가중 → 조선대 실시간 최단버스",
+  "short_name": "조대통학버스",
+  "description": "집(신가중)에서 조선대까지 출발 시점 기준 최소 시간 환승 동선",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%231e293b'/%3E%3Crect x='24' y='22' width='80' height='76' rx='16' fill='%2338bdf8'/%3E%3Crect x='34' y='34' width='60' height='28' rx='6' fill='%230f172a'/%3E%3Ccircle cx='42' cy='82' r='7' fill='%230f172a'/%3E%3Ccircle cx='86' cy='82' r='7' fill='%230f172a'/%3E%3Crect x='36' y='98' width='14' height='10' rx='4' fill='%2394a3b8'/%3E%3Crect x='78' y='98' width='14' height='10' rx='4' fill='%2394a3b8'/%3E%3C/svg%3E",
+      "sizes": "128x128",
+      "type": "image/svg+xml"
+    }
+  ]
+}

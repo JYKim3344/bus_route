@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="조대버스" />
+  <title>신가중 → 조선대</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/style.css?v=2" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>신가중 → 조선대</h1>
+        <p id="statusText" class="subtitle">실시간 조회 중... (5분 미만 차 제외)</p>
+      </div>
+      <button id="refreshBtn" class="refresh-btn" type="button">새로고침</button>
+    </header>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <main id="routeList" class="route-list"></main>
+  </div>
+
+  <script src="/app.js?v=2"></script>
+</body>
+</html>
