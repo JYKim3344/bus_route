@@ -1,9 +1,9 @@
-// Vercel 서버리스 함수: 광주광역시 BIS 실시간 도착정보 및 버스위치 중계 API
+// Vercel 서버리스 함수: 광주광역시 BIS 실시간 도착정보 및 버스위치 최소 호출 중계 API
 const fs = require("fs");
 const path = require("path");
 
 const BASE_URL = "https://apis.data.go.kr/6290000/gj_bis";
-const CACHE_TTL_MS = 30 * 1000; // 새로고침 연타 방지용 30초 메모리 캐시
+const CACHE_TTL_MS = 60 * 1000; // 60초 메모리 캐시로 호출 한도 보호
 const memoryCache = new Map();
 
 // 환경변수 우선 조회, 로컬 테스트 환경일 경우에만 api.txt 폴백
@@ -55,8 +55,18 @@ async function fetchBisJson(cacheKey, url) {
   return { data: body, cached: false };
 }
 
+function parseIds(raw, limit = 10) {
+  return String(raw || "")
+    .split(",")
+    .map((s) => parseInt(s.trim(), 10))
+    .filter((n) => Number.isFinite(n) && n > 0)
+    .slice(0, limit);
+}
+
 module.exports = async function handler(req, res) {
-  res.setHeader("Cache-Control", "s-maxage=20, stale-while-revalidate=15");
+  // Vercel Edge CDN 및 브라우저 60초 캐싱
+  res.setHeader("Cache-Control", "public, max-age=45, s-maxage=60, stale-while-revalidate=30");
+  res.setHeader("CDN-Cache-Control", "public, s-maxage=60, stale-while-revalidate=30");
 
   const serviceKey = getServiceKey();
   if (!serviceKey) {
@@ -66,25 +76,16 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  // 조회할 정류소 ID 및 노선 ID 파싱
-  const stopIds = String(req.query.stops || "858,857")
-    .split(",")
-    .map((s) => parseInt(s.trim(), 10))
-    .filter((n) => Number.isFinite(n) && n > 0)
-    .slice(0, 4);
-
-  const lineIds = String(req.query.lines || "")
-    .split(",")
-    .map((s) => parseInt(s.trim(), 10))
-    .filter((n) => Number.isFinite(n) && n > 0)
-    .slice(0, 20);
+  const stopIds = parseIds(req.query.stops || "858", 2);
+  const l1Ids = parseIds(req.query.l1, 6);
+  const l2Ids = parseIds(req.query.l2 || req.query.lines, 10);
 
   const arrivals = {};
   const locations = {};
   const errors = [];
   let apiCalls = 0;
 
-  // 1) 출발 정류소 도착정보 병렬 조회
+  // 1) 출발 정류소 도착정보 먼저 조회 (보통 858 단 1회)
   await Promise.all(
     stopIds.map(async (sid) => {
       try {
@@ -99,9 +100,21 @@ module.exports = async function handler(req, res) {
     })
   );
 
-  // 2) 요청된 노선의 실시간 버스 위치 병렬 조회
+  // 2) 1번 출발 노선 중 이미 5분 이상 남은 첫차가 잡힌 노선은 busLocationInfo 호출 생략 (호출량 절약)
+  const readyL1 = new Set();
+  for (const list of Object.values(arrivals)) {
+    for (const item of list) {
+      const lid = Number(item.LINE_ID);
+      const rMin = Number(item.ARRIVE_FLAG) === 1 ? 1 : Number(item.REMAIN_MIN ?? 0);
+      if (rMin >= 5) readyL1.add(lid);
+    }
+  }
+  const neededL1 = l1Ids.filter((id) => !readyL1.has(id));
+  const targetLineIds = Array.from(new Set([...neededL1, ...l2Ids]));
+
+  // 3) 꼭 필요한 노선만 실시간 위치 병렬 조회 (평균 5~6건)
   await Promise.all(
-    lineIds.map(async (lid) => {
+    targetLineIds.map(async (lid) => {
       try {
         const url = `${BASE_URL}/busLocationInfo?serviceKey=${serviceKey}&resultType=json&LINE_ID=${lid}`;
         const { data, cached } = await fetchBisJson(`loc_${lid}`, url);

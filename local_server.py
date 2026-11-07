@@ -79,11 +79,13 @@ class AppHandler(SimpleHTTPRequestHandler):
     def handle_realtime_api(self, query_str: str) -> None:
         """실시간 도착정보 및 차량 위치를 병렬 조회하여 JSON으로 반환한다."""
         qs = urllib.parse.parse_qs(query_str)
-        stops_raw = qs.get("stops", ["858,857"])[0]
-        lines_raw = qs.get("lines", [""])[0]
+        stops_raw = qs.get("stops", ["858"])[0]
+        l1_raw = qs.get("l1", [""])[0]
+        l2_raw = qs.get("l2", qs.get("lines", [""]))[0]
+        merged_lines = ",".join(filter(None, [l1_raw, l2_raw]))
 
         stop_ids = [int(x) for x in stops_raw.split(",") if x.strip().isdigit()][:4]
-        line_ids = [int(x) for x in lines_raw.split(",") if x.strip().isdigit()][:20]
+        line_ids = list(dict.fromkeys(int(x) for x in merged_lines.split(",") if x.strip().isdigit()))[:20]
 
         key = get_service_key()
         arrivals: Dict[str, list] = {}

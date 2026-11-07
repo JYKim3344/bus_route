@@ -168,12 +168,17 @@ function evalTransferBus(route, myArriveAtTransferMin) {
   };
 }
 
-// 전체 경로 계산 및 렌더링
+// 상위 후보 경로만 추려 계산 후 TOP 5만 렌더링
+function getCoreRoutes() {
+  if (!bundle) return [];
+  return bundle.routes.filter((r) => r.origin.id === 858).slice(0, 8);
+}
+
 function render() {
   if (!bundle) return;
   const now = lastFetchedDate || new Date();
 
-  const items = bundle.routes.map((r) => {
+  const items = getCoreRoutes().map((r) => {
     const b1 = evalFirstBus(r);
     const arriveTrDrop = b1.etaMin + r.line1.drive_min;
     const arriveTrBoard = arriveTrDrop + r.transfer.walk_min;
@@ -193,7 +198,7 @@ function render() {
   items.sort((a, b) => a.totalMin - b.totalMin);
 
   els.routeList.innerHTML = items
-    .slice(0, 10)
+    .slice(0, 5)
     .map((it, idx) => renderCard(it, idx + 1))
     .join("");
 }
@@ -263,16 +268,27 @@ function renderCard(it, rank) {
   `;
 }
 
-// 실시간 데이터 호출
-async function fetchRealtime() {
+// 실시간 데이터 호출 (호출량 최소화 + 45초 내 연타 보호)
+async function fetchRealtime(isManual = false) {
   if (!bundle) return;
+
+  if (isManual && lastFetchedDate) {
+    const elapsedSec = Math.floor((Date.now() - lastFetchedDate.getTime()) / 1000);
+    if (elapsedSec < 45) {
+      els.statusText.textContent = `최근 조회 완료 (${45 - elapsedSec}초 후 재조회 가능 · 한도 보호)`;
+      return;
+    }
+  }
+
   els.refreshBtn.disabled = true;
   els.refreshBtn.textContent = "조회중";
   els.errorBox.style.display = "none";
 
   try {
-    const allLines = Array.from(new Set([...bundle.l1_line_ids, ...bundle.l2_line_ids])).join(",");
-    const resp = await fetch(`/api/realtime?stops=858,857&lines=${allLines}`);
+    const core = getCoreRoutes();
+    const l1 = Array.from(new Set(core.map((r) => r.line1.line_id))).join(",");
+    const l2 = Array.from(new Set(core.map((r) => r.line2.line_id))).join(",");
+    const resp = await fetch(`/api/realtime?stops=858&l1=${l1}&l2=${l2}`);
     const data = await resp.json();
     if (!data.ok) throw new Error(data.error || "API 오류");
 
@@ -281,10 +297,10 @@ async function fetchRealtime() {
     const hh = String(lastFetchedDate.getHours()).padStart(2, "0");
     const mm = String(lastFetchedDate.getMinutes()).padStart(2, "0");
     const ss = String(lastFetchedDate.getSeconds()).padStart(2, "0");
-    els.statusText.textContent = `${hh}:${mm}:${ss} 기준 · 5분 미만 출발차 자동 제외`;
+    els.statusText.textContent = `${hh}:${mm}:${ss} 기준 · 상위 5순위 (5분 미만 차 제외)`;
 
     if (data.errors && data.errors.length > 0) {
-      els.errorBox.textContent = `일부 실시간 지연: ${data.errors[0]}`;
+      els.errorBox.textContent = `일일 호출한도 초과 또는 지연 (평시 배차로 보완 표시 중)`;
       els.errorBox.style.display = "block";
     }
     render();
@@ -299,11 +315,11 @@ async function fetchRealtime() {
 }
 
 async function boot() {
-  els.refreshBtn.addEventListener("click", fetchRealtime);
+  els.refreshBtn.addEventListener("click", () => fetchRealtime(true));
   const resp = await fetch("/routes_bundle.json");
   bundle = await resp.json();
   render();
-  await fetchRealtime();
+  await fetchRealtime(false);
 }
 
 boot();
